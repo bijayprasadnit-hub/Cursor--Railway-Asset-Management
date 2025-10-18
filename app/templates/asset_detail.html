@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-12 col-lg-5">
+    <div class="card">
+      <div class="card-header">Asset Details</div>
+      <div class="card-body">
+        <div class="mb-2"><strong>Asset Tag:</strong> {{ asset.asset_tag }}</div>
+        <div class="mb-2"><strong>Type:</strong> {{ asset.asset_type }}</div>
+        <div class="mb-2"><strong>Status:</strong> <span class="badge text-bg-{% if asset.status == 'in_use' %}primary{% elif asset.status == 'available' %}success{% elif asset.status == 'maintenance' %}warning{% else %}secondary{% endif %}">{{ asset.status|capitalize }}</span></div>
+        <div class="mb-2"><strong>Location:</strong> {{ asset.location or '-' }}</div>
+      </div>
+    </div>
+
+    <div class="mt-3">
+      <a href="{{ url_for('main.inventory') }}" class="btn btn-link">Back to Inventory</a>
+      <a href="{{ url_for('main.in_use') }}" class="btn btn-link">Back to Assets in Use</a>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-7">
+    <div class="card mb-4">
+      <div class="card-header">Reported Defects</div>
+      <div class="card-body">
+        {% if defects %}
+        <div class="list-group">
+          {% for d in defects %}
+          <div class="list-group-item">
+            <div class="d-flex w-100 justify-content-between">
+              <h6 class="mb-1">{{ d.title }}</h6>
+              <small class="text-muted">{{ d.reported_at.strftime('%Y-%m-%d %H:%M') }}</small>
+            </div>
+            <p class="mb-1">{{ d.description or '' }}</p>
+            <div>
+              <span class="badge text-bg-{% if d.severity == 'critical' %}danger{% elif d.severity == 'high' %}warning{% elif d.severity == 'medium' %}primary{% else %}secondary{% endif %}">Severity: {{ d.severity|capitalize }}</span>
+              <span class="badge text-bg-{% if d.status == 'open' %}success{% else %}secondary{% endif %}">Status: {{ d.status|capitalize }}</span>
+              {% if d.reported_by %}<span class="badge text-bg-light text-muted">By: {{ d.reported_by }}</span>{% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">No defects reported yet.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">Raise a Defect</div>
+      <div class="card-body">
+        {% if asset.status != 'in_use' %}
+          <div class="alert alert-warning mb-0">Defects can only be raised for assets currently in use.</div>
+        {% else %}
+          <form method="post" action="{{ url_for('main.create_defect', asset_id=asset.id) }}">
+            <div class="mb-3">
+              <label for="title" class="form-label">Title</label>
+              <input type="text" class="form-control" id="title" name="title" required>
+            </div>
+            <div class="mb-3">
+              <label for="description" class="form-label">Description</label>
+              <textarea class="form-control" id="description" name="description" rows="3"></textarea>
+            </div>
+            <div class="mb-3">
+              <label for="severity" class="form-label">Severity</label>
+              <select class="form-select" id="severity" name="severity">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+                <option value="critical">Critical</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label for="reported_by" class="form-label">Reported by</label>
+              <input type="text" class="form-control" id="reported_by" name="reported_by" placeholder="e.g. op.jdoe">
+            </div>
+            <div class="d-flex justify-content-end">
+              <button type="submit" class="btn btn-primary">Submit Defect</button>
+            </div>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

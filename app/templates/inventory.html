@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex align-items-center mb-3">
+  <h2 class="mb-0">Inventory</h2>
+</div>
+<table class="table table-striped table-hover">
+  <thead>
+    <tr>
+      <th scope="col">ID</th>
+      <th scope="col">Asset Tag</th>
+      <th scope="col">Type</th>
+      <th scope="col">Status</th>
+      <th scope="col">Location</th>
+      <th scope="col" class="text-end">Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for a in assets %}
+    <tr>
+      <td>{{ a.id }}</td>
+      <td>{{ a.asset_tag }}</td>
+      <td>{{ a.asset_type }}</td>
+      <td>
+        <span class="badge text-bg-{% if a.status == 'in_use' %}primary{% elif a.status == 'available' %}success{% elif a.status == 'maintenance' %}warning{% else %}secondary{% endif %}">{{ a.status|capitalize }}</span>
+      </td>
+      <td>{{ a.location or '-' }}</td>
+      <td class="text-end">
+        <a href="{{ url_for('main.asset_detail', asset_id=a.id) }}" class="btn btn-sm btn-outline-secondary">View</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
